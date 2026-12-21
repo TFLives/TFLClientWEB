@@ -127,3 +127,30 @@ test("distinguishes empty history, rate limits and failures, without partial his
       : new Response("", { status: 429 })) as typeof fetch);
   assert.equal(r.releases.length, 0);
 });
+test("sends User-Agent, API version, and optional GITHUB_TOKEN bearer header", async () => {
+  const prev = process.env.GITHUB_TOKEN;
+  try {
+    delete process.env.GITHUB_TOKEN;
+    let seenHeaders: Headers | null = null;
+    await getReleases((async (_url, init) => {
+      seenHeaders = new Headers(init?.headers);
+      return Response.json([]);
+    }) as typeof fetch);
+    assert.ok(seenHeaders!.get("user-agent")?.includes("TFLClientWEB"));
+    assert.equal(seenHeaders!.get("x-github-api-version"), "2022-11-28");
+    assert.equal(seenHeaders!.get("authorization"), null);
+
+    process.env.GITHUB_TOKEN = "  ghp_example_token  ";
+    await getReleases((async (_url, init) => {
+      seenHeaders = new Headers(init?.headers);
+      return Response.json([]);
+    }) as typeof fetch);
+    assert.equal(
+      seenHeaders!.get("authorization"),
+      "Bearer ghp_example_token",
+    );
+  } finally {
+    if (prev === undefined) delete process.env.GITHUB_TOKEN;
+    else process.env.GITHUB_TOKEN = prev;
+  }
+});

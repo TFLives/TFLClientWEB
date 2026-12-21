@@ -1,4 +1,5 @@
 # Copy to .dev.vars for local Wrangler preview only; never commit secrets.
 VIRUSTOTAL_API_KEY=
+GITHUB_TOKEN=
 TFL_CLOUDFLARE=1
 TFL_INDEXING=0

@@ -73,15 +73,32 @@ export type ReleaseResult = {
   releases: Release[];
   status: "ok" | "empty" | "unavailable" | "rate-limit";
 };
+function githubHeaders(): Record<string, string> {
+  const headers: Record<string, string> = {
+    Accept: "application/vnd.github+json",
+    "User-Agent": "TFLClientWEB (+https://launcher.tflives.com)",
+    "X-GitHub-Api-Version": "2022-11-28",
+  };
+  const token = process.env.GITHUB_TOKEN?.trim();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
+}
 async function fetchReleases(fetcher: typeof fetch): Promise<ReleaseResult> {
   try {
     const releases: Release[] = [];
+    const headers = githubHeaders();
     for (let page = 1; page <= 200; page++) {
-      const response = await upstreamFetch(`${root}?per_page=20&page=${page}`, {
-        headers: { Accept: "application/vnd.github+json" },
-        next: { revalidate: 900 },
-        signal: AbortSignal.timeout(8000),
-      }, fetcher);
+      const response = await upstreamFetch(
+        `${root}?per_page=20&page=${page}`,
+        {
+          headers,
+          next: { revalidate: 900 },
+          signal: AbortSignal.timeout(8000),
+        },
+        fetcher,
+      );
       if (response.status === 429 || response.status === 403)
         return { releases: [], status: "rate-limit" };
       if (!response.ok) throw Error("GitHub unavailable");
