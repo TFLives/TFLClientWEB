@@ -19,4 +19,16 @@ assert.match(sitemap, /https:\/\/launcher\.tflives\.com/);
 const image = await fetch(new URL("/images/social/tfl-client-es.png", base));
 assert.equal(image.status, 200);
 assert.match(image.headers.get("content-type") || "", /image\/png/);
+for (const [path, spoof, expected, label, canonical] of [
+  ["/", "en", "es", "Saltar al contenido", "https://launcher.tflives.com"],
+  ["/en/descargas?foo=bar", "es", "en", "Skip to content", "https://launcher.tflives.com/en/descargas"],
+]) {
+  const response = await fetch(new URL(path, base), { headers: { "x-tfl-locale": spoof, "x-tfl-path": "/bogus" }, signal: AbortSignal.timeout(30000) });
+  assert.equal(response.status, 200, path);
+  const body = await response.text();
+  assert.match(body, new RegExp(`<html[^>]+lang="${expected}"`), path);
+  assert.match(body, new RegExp(`<a[^>]+class="skip-link"[^>]*>${label}</a>`), path);
+  const link = body.match(/<link[^>]*rel="canonical"[^>]*>/)?.[0] ?? "";
+  assert.ok(link.includes(`href="${canonical}"`), path);
+}
 console.log("Worker smoke checks passed.");
