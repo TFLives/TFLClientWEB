@@ -8,10 +8,6 @@ export function proxy(request: NextRequest) {
     "x-tfl-path",
     english ? url.pathname.replace(/^\/en/, "") || "/" : url.pathname,
   );
-  if (english) {
-    url.pathname = url.pathname.replace(/^\/en/, "") || "/";
-    return NextResponse.rewrite(url, { request: { headers } });
-  }
   return NextResponse.next({ request: { headers } });
 }
 export const config = {
