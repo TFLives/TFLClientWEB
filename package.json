@@ -50,6 +50,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
+    "@opennextjs/cloudflare": "1.21.0",
     "@playwright/test": "1.65.0",
     "@tailwindcss/postcss": "4.3.5",
     "@types/node": "26.6.6",
@@ -59,6 +60,12 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "4.3.5",
     "tsx": "4.23.15",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "wrangler": "4.173.1"
+  },
+  "overrides": {
+    "@node-minify/terser": {
+      "terser": "5.51.4"
+    }
   }
 }
