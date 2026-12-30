@@ -7,7 +7,7 @@ permissions:
   contents: read
 jobs:
   verify:
-    if: github.ref == 'refs/heads/test/audit-lock-ci'
+    if: github.ref == 'refs/heads/test/minimatch-ci'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
